@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J'écris pour le plaisir — Atelier d'écriture magique (4e année)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Fredoka & Nunito pour une lisibilité optimale sur TNI et tablette -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- React & ReactDOM 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Configuration Babel obligatoire -->
+  <script>
+    Babel.registerPreset('react-classic', {
+      presets: [
+        [Babel.availablePresets['react'], { runtime: 'classic' }]
+      ]
+    });
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      60% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-bounce-in {
+      animation: bounceIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+  <div id="root" class="flex-1 flex flex-col"></div>
+
+  <script type="text/babel" data-presets="react-classic">
+    const { useState, useRef, useEffect } = React;
+
+    // --- ICÔNES SVG PERSONNALISÉES (Sans dépendance externe) ---
+    const IconWings = ({ className = "w-7 h-7" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+        <line x1="16" y1="8" x2="2" y2="22" />
+        <line x1="17.5" y1="15" x2="9" y2="15" />
+      </svg>
+    );
+
+    const IconInvisible = ({ className = "w-7 h-7" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 10h.01" />
+        <path d="M15 10h.01" />
+        <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+      </svg>
+    );
+
+    const IconAnimals = ({ className = "w-7 h-7" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="4" r="2" />
+        <circle cx="18" cy="8" r="2" />
+        <circle cx="20" cy="16" r="2" />
+        <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
+      </svg>
+    );
+
+    const IconTiny = ({ className = "w-7 h-7" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        <line x1="8" y1="11" x2="14" y2="11" />
+      </svg>
+    );
+
+    const IconHero = ({ className = "w-7 h-7" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </svg>
+    );
+
+    const IconSparkles = ({ className = "w-5 h-5" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+      </svg>
+    );
+
+    const IconCheck = ({ className = "w-5 h-5" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    );
+
+    const IconBulb = ({ className = "w-5 h-5" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+        <path d="M9 18h6" />
+        <path d="M10 22h4" />
+      </svg>
+    );
+
+    const IconBook = ({ className = "w-5 h-5" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+      </svg>
+    );
+
+    const IconCopy = ({ className = "w-5 h-5" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </svg>
+    );
+
+    const IconDice = ({ className = "w-5 h-5" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+        <path d="M16 8h.01" />
+        <path d="M8 8h.01" />
+        <path d="M8 16h.01" />
+        <path d="M16 16h.01" />
+        <path d="M12 12h.01" />
+      </svg>
+    );
+
+    // --- DONNÉES PÉDAGOGIQUES DES 5 JOURS ---
+    const DAYS_DATA = [
+      {
+        id: 1,
+        shortTitle: "Jour 1 : Ailes",
+        dayLabel: "Jour 1",
+        title: "Je me réveille avec des ailes dans le dos",
+        question: "Qu'est-ce que je vais faire de ma journée avec ces ailes ?",
+        pedagogicalGoal: "Décrire des actions et des sensations",
+        grammarRule: "Utiliser des verbes d'action précis (planer, bondir, survoler) et décrire la sensation du vol.",
+        theme: {
+          bgLight: "bg-sky-50",
+          bgMedium: "bg-sky-100",
+          bgDark: "bg-sky-600",
+          hoverDark: "hover:bg-sky-700",
+          border: "border-sky-300",
+          textDark: "text-sky-900",
+          textAccent: "text-sky-700",
+          badge: "bg-sky-200 text-sky-900",
+          ring: "focus:ring-sky-400"
+        },
+        icon: IconWings,
+        wordBanks: [
+          {
+            category: "Où ? (Lieux)",
+            words: ["au-dessus de l'école", "dans les nuages", "au-dessus de la cour", "près du clocher", "sur le toit du gymnase"]
+          },
+          {
+            category: "Verbes d'action précis",
+            words: ["planer", "bondir", "survoler", "s'élancer", "tournoyer", "atterrir en douceur"]
+          },
+          {
+            category: "Sensations du vol",
+            words: ["le vent frais sur mes joues", "une incroyable légèreté", "un léger vertige", "des frissons de joie"]
+          }
+        ],
+        modelExample: {
+          segments: [
+            { text: "Ce matin, en sortant dans la cour, je ", highlight: false },
+            { text: "bondis", highlight: true, tag: "Verbe précis" },
+            { text: " vers le ciel ! Je ", highlight: false },
+            { text: "survole", highlight: true, tag: "Verbe précis" },
+            { text: " le toit de l'école et je ", highlight: false },
+            { text: "plane", highlight: true, tag: "Verbe précis" },
+            { text: " juste dans les nuages. ", highlight: false },
+            { text: "Le vent frais", highlight: true, tag: "Sensation" },
+            { text: " chatouille mon visage et je ressens ", highlight: false },
+            { text: "une grande légèreté", highlight: true, tag: "Sensation" },
+            { text: ".", highlight: false }
+          ],
+          tip: "Remarque comme les verbes précis remplacent le verbe « aller » et nous font imaginer le mouvement !"
+        },
+        storyStarters: [
+          "En ouvrant la fenêtre de ma chambre ce matin, j'ai déployé mes grandes ailes blanches et j'ai bondi vers l'école...",
+          "À la récréation, personne ne me regardait alors j'ai pris mon élan pour survoler la cour et toucher les nuages...",
+          "Quand j'ai senti le vent frais soulever mes plumes, j'ai eu un petit vertige avant de planer au-dessus du gymnase..."
+        ],
+        quiz: [
+          {
+            question: "Quel verbe d'action précis remplace le mieux « vais » : « Avec mes ailes, je ___ au-dessus de la cour d'école. » ?",
+            options: ["survole", "marche", "rampe"],
+            correctIndex: 0,
+            hint: "Cherche un verbe qui indique que tu voles haut dans les airs au-dessus de la cour.",
+            explanation: "Bravo ! « Survoler » est un verbe précis qui montre que tu voles au-dessus d'un endroit."
+          },
+          {
+            question: "Laquelle de ces expressions décrit une sensation physique pendant le vol ?",
+            options: ["Mon sac à dos rouge", "Le vent frais sur mon visage", "La porte de la classe"],
+            correctIndex: 1,
+            hint: "Une sensation est ce que ton corps ressent (le froid, le vent, la légèreté, le vertige).",
+            explanation: "Exact ! « Le vent frais sur mon visage » fait ressentir le vol au lecteur."
+          },
+          {
+            question: "Complète avec le verbe précis : « Pour quitter le sol, je ___ de toutes mes forces vers les nuages. »",
+            options: ["bondis", "chuchote", "dors"],
+            correctIndex: 0,
+            hint: "Quel mouvement fais-tu avec tes jambes pour sauter avec énergie ?",
+            explanation: "Super ! « Bondir » exprime un saut rapide et puissant."
+          }
+        ],
+        checklist: [
+          "J'ai décrit où je vole (ex. : au-dessus de l'école, dans les nuages).",
+          "J'ai utilisé au moins 2 verbes d'action précis (planer, bondir, survoler...).",
+          "J'ai décrit au moins une sensation du vol (vent frais, légèreté, vertige).",
+          "J'ai vérifié mes majuscules en début de phrase et mes points."
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "Jour 2 : Invisible",
+        dayLabel: "Jour 2",
+        title: "Je deviens invisible pendant une journée entière",
+        question: "Où est-ce que je vais aller en secret et quel tour vais-je jouer ?",
+        pedagogicalGoal: "Organiser le récit dans le temps",
+        grammarRule: "Utiliser des marqueurs de temps (D'abord, ensuite, soudain, finalement) pour structurer les étapes.",
+        theme: {
+          bgLight: "bg-violet-50",
+          bgMedium: "bg-violet-100",
+          bgDark: "bg-violet-600",
+          hoverDark: "hover:bg-violet-700",
+          border: "border-violet-300",
+          textDark: "text-violet-900",
+          textAccent: "text-violet-700",
+          badge: "bg-violet-200 text-violet-900",
+          ring: "focus:ring-violet-400"
+        },
+        icon: IconInvisible,
+        wordBanks: [
+          {
+            category: "Marqueurs de temps",
+            words: ["D'abord,", "Ensuite,", "Puis,", "Soudain,", "Tout à coup,", "Finalement,"]
+          },
+          {
+            category: "Lieux secrets",
+            words: ["dans la salle des profs", "dans une confiserie", "au cinéma", "près du bureau du directeur", "dans le corridor"]
+          },
+          {
+            category: "Actions & Tours",
+            words: ["espionner en silence", "faire flotter un objet", "aider un ami en cachette", "déplacer une chaise", "faire rire la classe"]
+          }
+        ],
+        modelExample: {
+          segments: [
+            { text: "D'abord,", highlight: true, tag: "Début" },
+            { text: " je me faufile sans bruit dans la salle des profs. ", highlight: false },
+            { text: "Ensuite,", highlight: true, tag: "Suite" },
+            { text: " je fais flotter un crayon rouge juste devant mon enseignant ! ", highlight: false },
+            { text: "Soudain,", highlight: true, tag: "Surprise" },
+            { text: " la cloche de l'école retentit. ", highlight: false },
+            { text: "Finalement,", highlight: true, tag: "Fin" },
+            { text: " je cours aider un ami en cachette à retrouver son livre.", highlight: false }
+          ],
+          tip: "Les marqueurs de temps placés au début des phrases guident le lecteur étape par étape !"
+        },
+        storyStarters: [
+          "D'abord, j'ai remarqué dans le miroir que je n'avais plus de reflet, alors j'ai décidé d'aller dans la salle des profs...",
+          "D'abord, je suis entré dans une confiserie pleine de bonbons colorés sans que personne ne me voie...",
+          "D'abord, j'ai suivi mes amis jusqu'au cinéma du quartier pour leur jouer un tour drôle..."
+        ],
+        quiz: [
+          {
+            question: "Quel marqueur de temps utilise-t-on pour présenter la toute première action de l'histoire ?",
+            options: ["D'abord", "Finalement", "En dernier"],
+            correctIndex: 0,
+            hint: "Ce mot indique le début de la suite d'événements.",
+            explanation: "Bravo ! « D'abord » montre clairement par quoi commence ton aventure."
+          },
+          {
+            question: "Quel marqueur de temps annonce un événement inattendu et rapide au milieu du récit ?",
+            options: ["Hier", "Soudain", "Lentement"],
+            correctIndex: 1,
+            hint: "Il a le même sens que « tout à coup ».",
+            explanation: "Excellent ! « Soudain » crée un effet de surprise dans ton récit."
+          },
+          {
+            question: "Choisis le bon marqueur pour conclure : « ___, juste avant le coucher du soleil, je redeviens visible. »",
+            options: ["Premièrement", "Finalement", "Au début"],
+            correctIndex: 1,
+            hint: "C'est la dernière étape de ta journée magique.",
+            explanation: "Parfait ! « Finalement » permet de bien terminer l'histoire."
+          }
+        ],
+        checklist: [
+          "J'ai choisi un lieu secret (salle des profs, confiserie, cinéma...) et un tour.",
+          "J'ai utilisé au moins 3 marqueurs de temps (D'abord, ensuite, soudain, finalement).",
+          "Mon histoire suit un ordre logique du début à la fin.",
+          "J'ai mis une virgule après mes marqueurs de temps en début de phrase."
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "Jour 3 : Animaux",
+        dayLabel: "Jour 3",
+        title: "Je peux parler aux animaux",
+        question: "Quel animal j'aimerais rencontrer et qu'est-ce que j'aimerais faire avec lui ?",
+        pedagogicalGoal: "Écrire un dialogue vivant avec des verbes de parole variés",
+        grammarRule: "Utiliser la ponctuation du dialogue (« », —) et des verbes de parole précis (chuchoter, s'exclamer, demander).",
+        theme: {
+          bgLight: "bg-emerald-50",
+          bgMedium: "bg-emerald-100",
+          bgDark: "bg-emerald-600",
+          hoverDark: "hover:bg-emerald-700",
+          border: "border-emerald-300",
+          textDark: "text-emerald-900",
+          textAccent: "text-emerald-700",
+          badge: "bg-emerald-200 text-emerald-900",
+          ring: "focus:ring-emerald-400"
+        },
+        icon: IconAnimals,
+        wordBanks: [
+          {
+            category: "Animaux à rencontrer",
+            words: ["un loup blanc", "un dauphin joueur", "un cheval sauvage", "un aigle royal", "un renard roux", "un chien fidèle"]
+          },
+          {
+            category: "Activités ensemble",
+            words: ["explorer la forêt", "nager dans les vagues", "courir à toute vitesse", "jouer à cache-cache", "partager une grande aventure"]
+          },
+          {
+            category: "Verbes de parole précis",
+            words: ["chuchote", "s'exclame", "demande", "répond", "murmure", "propose"]
+          },
+          {
+            category: "Ponctuation utile",
+            words: ["« ", " — ", " »", " : ", " ! ", " ? "]
+          }
+        ],
+        modelExample: {
+          segments: [
+            { text: "Au bord du lac, je rencontre un grand dauphin bleu. Il ", highlight: false },
+            { text: "s'exclame", highlight: true, tag: "Verbe de parole" },
+            { text: " : ", highlight: false },
+            { text: "«", highlight: true, tag: "Guillemet" },
+            { text: " Veux-tu nager avec moi jusqu'à l'île aux coquillages ? ", highlight: false },
+            { text: "»", highlight: true, tag: "Guillemet" },
+            { text: " Je ", highlight: false },
+            { text: "réponds", highlight: true, tag: "Verbe de parole" },
+            { text: " avec joie : ", highlight: false },
+            { text: "—", highlight: true, tag: "Tiret" },
+            { text: " Oui, allons explorer l'océan ensemble !", highlight: false }
+          ],
+          tip: "Remplace le verbe « dire » par des verbes expressifs comme proposer, demander ou s'exclamer !"
+        },
+        storyStarters: [
+          "Dans la forêt près de chez moi, j'ai rencontré un renard roux qui m'a proposé : « Viens, je vais te montrer ma tanière secrète ! »...",
+          "Au bord de la mer, mon rêve s'est réalisé : un dauphin joueur a sauté hors de l'eau et m'a demandé : « Veux-tu faire la course avec moi ? »...",
+          "Dans une grande prairie, un magnifique cheval sauvage s'est approché et m'a chuchoté : « Monte sur mon dos, nous allons galoper jusqu'aux montagnes ! »..."
+        ],
+        quiz: [
+          {
+            question: "Quel verbe de parole est le plus précis quand un renard te parle tout doucement dans la forêt ?",
+            options: ["hurle", "chuchote", "aboie"],
+            correctIndex: 1,
+            hint: "Quand on parle tout bas pour ne pas faire de bruit, on...",
+            explanation: "Bravo ! « Chuchoter » montre que l'animal parle à voix basse."
+          },
+          {
+            question: "Quels signes de ponctuation utilise-t-on pour montrer que toi et l'animal parlez ?",
+            options: ["Les guillemets (« ») et le tiret (—)", "Les parenthèses ( )", "Seulement des points ( . )"],
+            correctIndex: 0,
+            hint: "Observe les signes autour des paroles dans l'exemple modèle.",
+            explanation: "Exact ! Les guillemets et le tiret indiquent les prises de parole dans un dialogue."
+          },
+          {
+            question: "Quel verbe remplace bien « dit » quand le dauphin est tout excité de jouer avec toi ?",
+            options: ["s'exclame", "bâille", "ronfle"],
+            correctIndex: 0,
+            hint: "Ce verbe va souvent avec un point d'exclamation ( ! ).",
+            explanation: "Super ! « S'exclamer » montre l'enthousiasme et la joie de l'animal."
+          }
+        ],
+        checklist: [
+          "J'ai nommé l'animal que j'aimerais rencontrer et ce que j'aimerais faire avec lui.",
+          "J'ai écrit un dialogue en utilisant la ponctuation (« », —).",
+          "J'ai utilisé des verbes de parole variés (chuchoter, demander, s'exclamer, proposer...) au lieu de « dire ».",
+          "J'ai mis les points d'interrogation (?) ou d'exclamation (!) aux bons endroits."
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "Jour 4 : Minuscule",
+        dayLabel: "Jour 4",
+        title: "Je change de taille et deviens minuscule",
+        question: "Qu'est-ce que j'aimerais visiter, comment vais-je survivre et me déplacer dans ce monde de géants ?",
+        pedagogicalGoal: "Exprimer un obstacle et sa solution",
+        grammarRule: "Utiliser des mots de cause et de conséquence (parce que, alors, donc, heureusement).",
+        theme: {
+          bgLight: "bg-amber-50",
+          bgMedium: "bg-amber-100",
+          bgDark: "bg-amber-600",
+          hoverDark: "hover:bg-amber-700",
+          border: "border-amber-300",
+          textDark: "text-amber-900",
+          textAccent: "text-amber-700",
+          badge: "bg-amber-200 text-amber-900",
+          ring: "focus:ring-amber-400"
+        },
+        icon: IconTiny,
+        wordBanks: [
+          {
+            category: "Lieux à visiter",
+            words: ["le jardin sous les fleurs", "une cabane à oiseaux", "une maison de poupée", "le potager géant", "la bibliothèque immense"]
+          },
+          {
+            category: "Dangers géants (Survivre)",
+            words: ["un chat affamé", "un aspirateur bruyant", "une flaque d'eau immense", "un pas de géant", "une goutte de pluie géante"]
+          },
+          {
+            category: "Moyens de transport",
+            words: ["une feuille morte", "le dos d'une fourmi", "un avion en papier", "un bouchon de liège", "le dos d'un papillon"]
+          },
+          {
+            category: "Cause & Conséquence",
+            words: ["parce que", "car", "alors", "donc", "heureusement"]
+          }
+        ],
+        modelExample: {
+          segments: [
+            { text: "J'aimerais visiter le jardin sous les fleurs, mais une flaque d'eau bloque mon chemin ! Je ne peux pas marcher ", highlight: false },
+            { text: "parce que", highlight: true, tag: "Cause" },
+            { text: " l'eau est aussi profonde qu'un océan. ", highlight: false },
+            { text: "Alors", highlight: true, tag: "Conséquence" },
+            { text: ", je monte sur une feuille morte comme bateau pour survivre aux vagues. ", highlight: false },
+            { text: "Heureusement", highlight: true, tag: "Solution" },
+            { text: ", le vent me pousse jusqu'aux tulipes géantes !", highlight: false }
+          ],
+          tip: "« Parce que » explique le problème (la cause), tandis que « alors » et « donc » annoncent comment tu survis et te déplaces !"
+        },
+        storyStarters: [
+          "Devenu minuscule, j'ai décidé d'aller visiter le jardin sous les fleurs, mais j'ai vite entendu un pas de géant approcher...",
+          "Je rêvais de visiter l'intérieur d'une cabane à oiseaux perchée dans l'arbre, alors j'ai cherché un moyen de transport pour monter tout là-haut...",
+          "Dans la maison devenue géante, je voulais explorer le garde-manger rempli de biscuits parce que j'avais très faim, mais un chat montait la garde..."
+        ],
+        quiz: [
+          {
+            question: "Complète avec le bon mot de conséquence : « L'aspirateur géant s'allume dans le salon, ___ je grimpe vite sur le dos d'une fourmi pour survivre. »",
+            options: ["parce que", "alors", "car"],
+            correctIndex: 1,
+            hint: "Ce mot introduit ta réaction ou ta solution face au danger.",
+            explanation: "Bravo ! « Alors » relie l'obstacle (l'aspirateur) à ta solution (la fourmi)."
+          },
+          {
+            question: "Complète avec le bon mot de cause : « J'utilise un avion en papier pour visiter la cabane à oiseaux ___ je suis devenu trop petit pour grimper. »",
+            options: ["donc", "parce que", "heureusement"],
+            correctIndex: 1,
+            hint: "Ce mot sert à donner la raison ou l'explication.",
+            explanation: "Exact ! « Parce que » explique la cause de ton choix de transport."
+          },
+          {
+            question: "Quel moyen de transport est le plus adapté si tu es minuscule et veux visiter le jardin ?",
+            options: ["Le dos d'un papillon ou d'une fourmi", "Un autobus scolaire", "Un vrai vélo"],
+            correctIndex: 0,
+            hint: "Choisis un moyen de transport à la taille d'un insecte.",
+            explanation: "Super ! Le dos d'un papillon ou d'une fourmi est parfait pour explorer le monde des géants."
+          }
+        ],
+        checklist: [
+          "J'ai écrit ce que j'aimerais visiter dans ce monde de géants.",
+          "J'ai expliqué comment je survis à un danger (chat, aspirateur, flaque d'eau, pas de géant).",
+          "J'ai précisé mon moyen de transport miniature (feuille morte, fourmi, avion en papier...).",
+          "J'ai utilisé des mots de cause et de conséquence (parce que, alors, donc, heureusement)."
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "Jour 4 : Minuscule",
+        dayLabel: "Jour 4",
+        title: "Je change de taille et deviens minuscule",
+        question: "Comment vais-je survivre et me déplacer dans ce monde devenu géant ?",
+        pedagogicalGoal: "Exprimer un obstacle et sa solution",
+        grammarRule: "Utiliser des mots de cause et de conséquence (parce que, alors, donc, heureusement).",
+        theme: {
+          bgLight: "bg-amber-50",
+          bgMedium: "bg-amber-100",
+          bgDark: "bg-amber-600",
+          hoverDark: "hover:bg-amber-700",
+          border: "border-amber-300",
+          textDark: "text-amber-900",
+          textAccent: "text-amber-700",
+          badge: "bg-amber-200 text-amber-900",
+          ring: "focus:ring-amber-400"
+        },
+        icon: IconTiny,
+        wordBanks: [
+          {
+            category: "Dangers géants",
+            words: ["un chat affamé", "un aspirateur bruyant", "une flaque d'eau immense", "un pas de géant", "une gomme à effacer géante"]
+          },
+          {
+            category: "Moyens de transport",
+            words: ["une feuille morte", "le dos d'une fourmi", "un avion en papier", "un bouchon de liège", "un crayon roulant"]
+          },
+          {
+            category: "Cause & Conséquence",
+            words: ["parce que", "car", "alors", "donc", "heureusement"]
+          }
+        ],
+        modelExample: {
+          segments: [
+            { text: "Je dois traverser la cour, mais une flaque d'eau bloque mon chemin ! Je ne peux pas marcher ", highlight: false },
+            { text: "parce que", highlight: true, tag: "Cause" },
+            { text: " l'eau est aussi profonde qu'un océan. ", highlight: false },
+            { text: "Alors", highlight: true, tag: "Conséquence" },
+            { text: ", je monte sur une feuille morte comme bateau. ", highlight: false },
+            { text: "Heureusement", highlight: true, tag: "Solution" },
+            { text: ", le vent me pousse jusqu'au trottoir !", highlight: false }
+          ],
+          tip: "« Parce que » explique le problème (la cause), tandis que « alors » et « donc » annoncent la solution !"
+        },
+        storyStarters: [
+          "Devenu aussi petit qu'une fourmi sur le plancher de la classe, j'ai entendu un pas de géant approcher...",
+          "Une simple flaque d'eau dans la cour ressemblait à une mer agitée parce que je ne mesurais plus que deux centimètres...",
+          "Le chat du concierge me fixait avec ses yeux énormes, alors j'ai vite cherché un moyen de m'échapper..."
+        ],
+        quiz: [
+          {
+            question: "Complète avec le bon mot de conséquence : « L'aspirateur géant s'allume dans le corridor, ___ je grimpe vite sur le dos d'une fourmi. »",
+            options: ["parce que", "alors", "car"],
+            correctIndex: 1,
+            hint: "Ce mot introduit ta réaction ou ta solution face au danger.",
+            explanation: "Bravo ! « Alors » relie l'obstacle (l'aspirateur) à ta solution (la fourmi)."
+          },
+          {
+            question: "Complète avec le bon mot de cause : « J'utilise un avion en papier pour voyager ___ mes jambes sont devenues trop petites. »",
+            options: ["donc", "parce que", "heureusement"],
+            correctIndex: 1,
+            hint: "Ce mot sert à donner la raison ou l'explication.",
+            explanation: "Exact ! « Parce que » explique la cause de ton choix."
+          },
+          {
+            question: "Quel moyen de transport est le plus adapté si tu es minuscule dans une classe ?",
+            options: ["Un avion en papier", "Un autobus scolaire", "Un vrai vélo"],
+            correctIndex: 0,
+            hint: "Choisis un objet léger de la classe qui peut transporter quelqu'un de la taille d'une coccinelle.",
+            explanation: "Super ! Un avion en papier est un moyen de transport génial pour un élève minuscule."
+          }
+        ],
+        checklist: [
+          "J'ai décrit au moins un danger géant (chat, aspirateur, flaque d'eau, pas de géant).",
+          "J'ai utilisé un moyen de transport miniature (feuille morte, fourmi, avion en papier).",
+          "J'ai utilisé des mots de cause et de conséquence (parce que, alors, donc, heureusement).",
+          "J'ai vérifié l'orthographe des mots de la banque de mots."
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: "Jour 5 : Héros",
+        dayLabel: "Jour 5",
+        title: "Je me transforme en mon personnage préféré",
+        question: "Quelle mission importante dois-je accomplir avant que la magie ne disparaisse ce soir ?",
+        pedagogicalGoal: "Réinvestir ses acquis de la semaine (Mission finale)",
+        grammarRule: "Combiner costume, pouvoir spécial, urgence avant minuit et ton point fort de la semaine !",
+        theme: {
+          bgLight: "bg-rose-50",
+          bgMedium: "bg-rose-100",
+          bgDark: "bg-rose-600",
+          hoverDark: "hover:bg-rose-700",
+          border: "border-rose-300",
+          textDark: "text-rose-900",
+          textAccent: "text-rose-700",
+          badge: "bg-rose-200 text-rose-900",
+          ring: "focus:ring-rose-400"
+        },
+        icon: IconHero,
+        wordBanks: [
+          {
+            category: "Mon costume & Pouvoir",
+            words: ["ma cape étincelante", "mon armure magique", "mon pouvoir de glace", "ma super-vitesse", "mon bouclier d'énergie"]
+          },
+          {
+            category: "Urgence avant minuit",
+            words: ["avant minuit pile", "l'horloge tourne", "il ne reste que dix minutes", "au douzième coup de minuit", "la magie va s'effacer"]
+          },
+          {
+            category: "Mots de la semaine",
+            words: ["D'abord,", "Soudain,", "parce que", "alors", "Heureusement,", "je survole", "s'exclame-t-il"]
+          }
+        ],
+        modelExample: {
+          segments: [
+            { text: "Avec ", highlight: false },
+            { text: "ma cape étincelante", highlight: true, tag: "Costume" },
+            { text: " et ", highlight: false },
+            { text: "mon pouvoir de glace", highlight: true, tag: "Pouvoir" },
+            { text: ", je dois sauver la bibliothèque de l'école ", highlight: false },
+            { text: "avant minuit pile", highlight: true, tag: "Urgence" },
+            { text: " ! Soudain, une fuite d'eau menace les livres, ", highlight: false },
+            { text: "alors", highlight: true, tag: "Solution" },
+            { text: " je gèle le tuyau d'un seul geste. Heureusement, à 23 h 59, tout est sauvé !", highlight: false }
+          ],
+          tip: "C'est le grand final ! Montre tout ce que tu as appris cette semaine dans une mission palpitante."
+        },
+        storyStarters: [
+          "À 23 h 30, enfilant le costume de mon personnage préféré, je savais qu'il ne me restait que trente minutes avant minuit pour...",
+          "Grâce à mon costume magique et mon pouvoir spécial, j'ai accepté la mission la plus importante de l'école avant minuit...",
+          "L'horloge du salon avançait vite : avant que la magie ne disparaisse à minuit, je devais absolument utiliser mon super-pouvoir pour..."
+        ],
+        quiz: [
+          {
+            question: "Quel détail crée de l'urgence dans ton histoire du Jour 5 ?",
+            options: ["La magie disparaît à minuit pile", "J'ai mangé une pomme rouge", "Le ciel est bleu"],
+            correctIndex: 0,
+            hint: "L'urgence montre que le temps presse avant la fin de la soirée.",
+            explanation: "Bravo ! Le compte à rebours avant minuit rend ta mission excitante."
+          },
+          {
+            question: "Quels sont les 3 éléments clés à inclure dans ta mission finale ?",
+            options: ["Mon costume, mon pouvoir spécial et l'urgence avant minuit", "Mon cahier, mon crayon et ma règle", "La pluie, le vent et la neige"],
+            correctIndex: 0,
+            hint: "Relis les 3 éléments clés indiqués dans la mission du Jour 5.",
+            explanation: "Exact ! Ton costume, ton pouvoir et l'urgence avant minuit sont la recette du succès."
+          },
+          {
+            question: "Si tu choisis le point fort « Obstacle et solution », quels mots dois-tu réinvestir ?",
+            options: ["parce que, alors, donc, heureusement", "hier, demain, lundi", "rouge, bleu, vert"],
+            correctIndex: 0,
+            hint: "Ce sont les mots de cause et de conséquence vus au Jour 4.",
+            explanation: "Parfait ! Tu es prêt à rédiger ta grande aventure finale."
+          }
+        ],
+        checklist: [
+          "J'ai décrit mon costume et mon pouvoir spécial.",
+          "J'ai montré l'urgence du temps qui passe avant minuit.",
+          "J'ai réinvesti mon point fort choisi (actions/sensations, dialogue ou obstacle/solution).",
+          "J'ai relu mon texte à voix basse pour corriger les majuscules, les points et les accords."
+        ]
+      }
+    ];
+
+    const HERO_SPECIALTIES = [
+      {
+        id: "action",
+        label: "Option A : Action & Sensations (Jour 1)",
+        reminder: "Utilise des verbes d'action précis (bondir, planer, survoler) et décris tes sensations."
+      },
+      {
+        id: "dialogue",
+        label: "Option B : Dialogue vivant (Jour 3)",
+        reminder: "Utilise les guillemets (« »), les tirets (—) et des verbes de parole variés."
+      },
+      {
+        id: "obstacle",
+        label: "Option C : Obstacle & Solution (Jour 4)",
+        reminder: "Utilise des mots de cause et conséquence (parce que, alors, donc, heureusement)."
+      }
+    ];
+
+    // --- COMPOSANT MINI-DÉFI INTERACTIF ---
+    function InteractiveQuiz({ dayData, isCompleted, onComplete }) {
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [selectedOption, setSelectedOption] = useState(null);
+      const [isAnswered, setIsAnswered] = useState(false);
+      const [showHint, setShowHint] = useState(false);
+      const [score, setScore] = useState(0);
+      const [quizFinished, setQuizFinished] = useState(false);
+
+      // Réinitialisation complète lors d'un changement d'onglet (dayData.id)
+      useEffect(() => {
+        setCurrentIndex(0);
+        setSelectedOption(null);
+        setIsAnswered(false);
+        setShowHint(false);
+        setScore(0);
+        setQuizFinished(false);
+      }, [dayData.id]);
+
+      const questions = dayData.quiz;
+      const currentQuestion = questions[currentIndex] || questions[0];
+
+      const handleSelectOption = (optionIdx) => {
+        if (isAnswered && selectedOption === currentQuestion.correctIndex) return;
+        setSelectedOption(optionIdx);
+        setIsAnswered(true);
+        if (optionIdx === currentQuestion.correctIndex && !isAnswered) {
+          setScore((prev) => prev + 1);
+        } else if (optionIdx === currentQuestion.correctIndex && isAnswered && selectedOption !== currentQuestion.correctIndex) {
+          // L'élève s'est corrigé après une première erreur
+        }
+      };
+
+      const handleNext = () => {
+        // Réinitialisation stricte de tous les états locaux de la question
+        setSelectedOption(null);
+        setIsAnswered(false);
+        setShowHint(false);
+
+        if (currentIndex < questions.length - 1) {
+          setCurrentIndex((prev) => prev + 1);
+        } else {
+          setQuizFinished(true);
+          onComplete(dayData.id);
+        }
+      };
+
+      const handleRestart = () => {
+        setCurrentIndex(0);
+        setSelectedOption(null);
+        setIsAnswered(false);
+        setShowHint(false);
+        setScore(0);
+        setQuizFinished(false);
+      };
+
+      const isCorrect = selectedOption === currentQuestion.correctIndex;
+
+      return (
+        <div className={`rounded-2xl border-2 ${dayData.theme.border} bg-white p-5 sm:p-6 shadow-sm`}>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className={`p-2 rounded-xl ${dayData.theme.badge}`}>
+                <IconSparkles className="w-6 h-6" />
+              </span>
+              <div>
+                <h3 className="text-xl font-bold text-slate-800">
+                  Étape 2 : Mini-Défi de préparation
+                </h3>
+                <p className="text-sm text-slate-600">
+                  Entraîne-toi sur la règle du jour avant d'écrire ton histoire.
+                </p>
+              </div>
+            </div>
+            {!quizFinished && (
+              <div className="flex items-center gap-2">
+                {questions.map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-3 w-8 rounded-full transition-all ${
+                      idx < currentIndex
+                        ? "bg-emerald-500"
+                        : idx === currentIndex
+                        ? dayData.theme.bgDark
+                        : "bg-slate-200"
+                    }`}
+                  />
+                ))}
+                <span className="ml-2 text-sm font-bold text-slate-700">
+                  {currentIndex + 1} / {questions.length}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {quizFinished ? (
+            <div className="animate-bounce-in rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-6 text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500 text-white mb-3 shadow-md">
+                <IconCheck className="w-9 h-9" />
+              </div>
+              <h4 className="text-2xl font-bold text-emerald-900 mb-2">
+                🎉 Défi grammatical réussi !
+              </h4>
+              <p className="text-base sm:text-lg text-emerald-800 mb-4 break-words">
+                Tu as obtenu <span className="font-extrabold">{score} / {questions.length}</span> du premier coup. Tu maîtrises les outils du {dayData.dayLabel} !
+              </p>
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="px-6 py-3 rounded-xl bg-white border-2 border-emerald-400 text-emerald-800 font-bold hover:bg-emerald-100 transition-colors cursor-pointer"
+              >
+                Refaire le mini-défi
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed break-words">
+                  {currentQuestion.question}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3">
+                {currentQuestion.options.map((optionText, idx) => {
+                  let btnStyle = "bg-white border-2 border-slate-200 hover:border-slate-400 text-slate-800";
+                  let statusEmoji = null;
+
+                  if (isAnswered && selectedOption === idx) {
+                    if (idx === currentQuestion.correctIndex) {
+                      btnStyle = "bg-emerald-50 border-2 border-emerald-500 text-emerald-950 shadow-sm";
+                      statusEmoji = "🟢";
+                    } else {
+                      btnStyle = "bg-rose-50 border-2 border-rose-500 text-rose-950";
+                      statusEmoji = "🔴";
+                    }
+                  } else if (isAnswered && isCorrect && idx === currentQuestion.correctIndex) {
+                    btnStyle = "bg-emerald-50 border-2 border-emerald-500 text-emerald-950";
+                    statusEmoji = "🟢";
+                  }
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSelectOption(idx)}
+                      className={`w-full text-left p-4 rounded-xl font-bold text-base sm:text-lg transition-all flex items-center justify-between gap-3 cursor-pointer ${btnStyle}`}
+                    >
+                      <span className="break-words">{optionText}</span>
+                      {statusEmoji && <span className="text-xl shrink-0">{statusEmoji}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Zone Indice & Feedback */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowHint((prev) => !prev)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                >
+                  <span>🟡</span>
+                  <span>{showHint ? "Masquer l'indice" : "Besoin d'un indice ?"}</span>
+                </button>
+
+                {isAnswered && isCorrect && (
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className={`px-6 py-3 rounded-xl ${dayData.theme.bgDark} ${dayData.theme.hoverDark} text-white font-bold text-base sm:text-lg shadow-md transition-all cursor-pointer`}
+                  >
+                    {currentIndex < questions.length - 1 ? "Question suivante →" : "Terminer le défi ✓"}
+                  </button>
+                )}
+              </div>
+
+              {showHint && (
+                <div className="animate-bounce-in p-4 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-base break-words">
+                  <span className="font-extrabold">🟡 Indice : </span>
+                  {currentQuestion.hint}
+                </div>
+              )}
+
+              {isAnswered && (
+                <div
+                  className={`animate-bounce-in p-4 rounded-xl border-2 text-base break-words ${
+                    isCorrect
+                      ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                      : "bg-rose-50 border-rose-400 text-rose-950"
+                  }`}
+                >
+                  {isCorrect ? (
+                    <p>
+                      <span className="font-extrabold">🟢 Bravo ! </span>
+                      {currentQuestion.explanation}
+                    </p>
+                  ) : (
+                    <p>
+                      <span className="font-extrabold">🔴 Pas tout à fait ! </span>
+                      Essaie une autre réponse ou clique sur le bouton <strong>🟡 Indice</strong> pour t'aider.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- COMPOSANT PRINCIPAL DE L'APPLICATION ---
+    function App() {
+      const [activeDayId, setActiveDayId] = useState(1);
+      const [stories, setStories] = useState({
+        1: "",
+        2: "",
+        3: "",
+        4: "",
+        5: ""
+      });
+      const [completedQuizzes, setCompletedQuizzes] = useState({});
+      const [checkedItems, setCheckedItems] = useState({});
+      const [heroSpecialty, setHeroSpecialty] = useState("action");
+      const [starterIndex, setStarterIndex] = useState(0);
+      const [toastMessage, setToastMessage] = useState(null);
+      const [showNotebookModal, setShowNotebookModal] = useState(false);
+      const [confirmClear, setConfirmClear] = useState(false);
+
+      const textareaRef = useRef(null);
+
+      const activeDay = DAYS_DATA.find((d) => d.id === activeDayId) || DAYS_DATA[0];
+      const currentText = stories[activeDayId] || "";
+
+      // Réinitialiser les états secondaires au changement d'onglet
+      useEffect(() => {
+        setStarterIndex(0);
+        setConfirmClear(false);
+      }, [activeDayId]);
+
+      const triggerToast = (msg) => {
+        setToastMessage(msg);
+      };
+
+      useEffect(() => {
+        if (!toastMessage) return;
+        const timer = setTimeout(() => setToastMessage(null), 2600);
+        return () => clearTimeout(timer);
+      }, [toastMessage]);
+
+      const handleTextChange = (e) => {
+        const val = e.target.value;
+        setStories((prev) => ({
+          ...prev,
+          [activeDayId]: val
+        }));
+      };
+
+      // Insérer un mot ou une expression de la boîte à outils dans le texte de l'élève
+      const handleInsertWord = (word) => {
+        const textarea = textareaRef.current;
+        const existing = stories[activeDayId] || "";
+
+        if (textarea) {
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          const needsLeadingSpace = start > 0 && !/\s$/.test(existing.slice(0, start));
+          const insertion = (needsLeadingSpace ? " " : "") + word + " ";
+          const updated = existing.slice(0, start) + insertion + existing.slice(end);
+
+          setStories((prev) => ({
+            ...prev,
+            [activeDayId]: updated
+          }));
+
+          setTimeout(() => {
+            textarea.focus();
+            const newPos = start + insertion.length;
+            textarea.setSelectionRange(newPos, newPos);
+          }, 10);
+        } else {
+          const needsSpace = existing.length > 0 && !/\s$/.test(existing);
+          setStories((prev) => ({
+            ...prev,
+            [activeDayId]: existing + (needsSpace ? " " : "") + word + " "
+          }));
+        }
+
+        triggerToast(`✨ « ${word} » ajouté à ton texte !`);
+      };
+
+      const handleRollStarter = () => {
+        const nextIdx = (starterIndex + 1) % activeDay.storyStarters.length;
+        setStarterIndex(nextIdx);
+      };
+
+      const handleUseStarter = () => {
+        const starter = activeDay.storyStarters[starterIndex];
+        const existing = stories[activeDayId] || "";
+        const updated = existing.trim().length > 0 ? existing + "\n" + starter : starter;
+        setStories((prev) => ({
+          ...prev,
+          [activeDayId]: updated
+        }));
+        triggerToast("🪄 Début d'histoire inséré !");
+      };
+
+      const handleCopyText = (textToCopy, label = "Texte copié !") => {
+        if (!textToCopy || textToCopy.trim().length === 0) {
+          triggerToast("⚠️ Écris d'abord quelques mots avant de copier.");
+          return;
+        }
+        const tempArea = document.createElement("textarea");
+        tempArea.value = textToCopy;
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+          triggerToast(`📋 ${label}`);
+        } catch (err) {
+          triggerToast("⚠️ Impossible de copier automatiquement.");
+        }
+        document.body.removeChild(tempArea);
+      };
+
+      const handleToggleCheck = (dayId, idx) => {
+        const key = `${dayId}-${idx}`;
+        setCheckedItems((prev) => ({
+          ...prev,
+          [key]: !prev[key]
+        }));
+      };
+
+      const handleMarkQuizComplete = (dayId) => {
+        setCompletedQuizzes((prev) => ({
+          ...prev,
+          [dayId]: true
+        }));
+      };
+
+      // Statistiques d'écriture en direct
+      const wordCount = currentText.trim()
+        ? currentText.trim().split(/\s+/).filter(Boolean).length
+        : 0;
+      const sentenceCount = currentText.trim()
+        ? currentText.split(/[.!?]+/).filter((s) => s.trim().length > 0).length
+        : 0;
+
+      const completedDaysCount = DAYS_DATA.filter(
+        (d) => (stories[d.id] || "").trim().length >= 15
+      ).length;
+
+      const ActiveIcon = activeDay.icon;
+
+      return (
+        <div className="min-h-screen flex flex-col bg-slate-50">
+          {/* NOTIFICATION FLOTTANTE (TOAST) */}
+          {toastMessage && (
+            <div className="fixed bottom-5 right-5 z-50 animate-bounce-in bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl font-bold text-base border border-slate-700 max-w-sm break-words">
+              {toastMessage}
+            </div>
+          )}
+
+          {/* EN-TÊTE PRINCIPAL */}
+          <header className="bg-white border-b-2 border-slate-200 shadow-sm sticky top-0 z-30">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                  <IconSparkles className="w-7 h-7" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                      J'écris pour le plaisir
+                    </h1>
+                    <span className="px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-extrabold">
+                      4e année
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base text-slate-600 font-semibold">
+                    Thème : Transformation magique • Tu changes soudainement !
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm sm:text-base font-bold text-slate-700">
+                  Textes écrits : <span className="text-indigo-700 font-extrabold">{completedDaysCount} / 5</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowNotebookModal(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all cursor-pointer"
+                >
+                  <IconBook className="w-5 h-5" />
+                  <span>Mon Carnet Magique</span>
+                </button>
+              </div>
+            </div>
+
+            {/* BARRE DES 5 ONGLETS (OPTIMISÉE TNI & TACTILE) */}
+            <nav aria-label="Les 5 jours d'écriture" className="bg-slate-100/80 border-t border-slate-200">
+              <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {DAYS_DATA.map((day) => {
+                  const IconComp = day.icon;
+                  const isActive = day.id === activeDayId;
+                  const hasText = (stories[day.id] || "").trim().length >= 15;
+                  const hasQuiz = !!completedQuizzes[day.id];
+
+                  return (
+                    <button
+                      key={day.id}
+                      type="button"
+                      onClick={() => setActiveDayId(day.id)}
+                      className={`p-3 rounded-xl font-bold text-left transition-all flex items-center justify-between gap-2 cursor-pointer border-2 ${
+                        isActive
+                          ? `${day.theme.bgDark} text-white border-transparent shadow-md scale-[1.01]`
+                          : "bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`p-1.5 rounded-lg shrink-0 ${
+                            isActive ? "bg-white/20 text-white" : `${day.theme.bgMedium} ${day.theme.textDark}`
+                          }`}
+                        >
+                          <IconComp className="w-5 h-5" />
+                        </span>
+                        <span className="truncate text-sm sm:text-base">{day.shortTitle}</span>
+                      </div>
+                      {(hasText || hasQuiz) && (
+                        <span
+                          title="Activité avancée"
+                          className={`w-3 h-3 rounded-full shrink-0 ${
+                            isActive ? "bg-amber-300" : "bg-emerald-500"
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          </header>
+
+          {/* CONTENU PRINCIPAL DE L'ONGLET ACTIF */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+            {/* BANNIÈRE MISSION DU JOUR */}
+            <section className={`rounded-3xl border-2 ${activeDay.theme.border} ${activeDay.theme.bgLight} p-5 sm:p-7 shadow-sm`}>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div className="flex items-start gap-4">
+                  <div className={`p-4 rounded-2xl ${activeDay.theme.bgDark} text-white shadow-md shrink-0`}>
+                    <ActiveIcon className="w-9 h-9" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wide ${activeDay.theme.badge}`}>
+                        {activeDay.dayLabel}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold">
+                        Objectif : {activeDay.pedagogicalGoal}
+                      </span>
+                    </div>
+                    <h2 className={`text-2xl sm:text-3xl font-bold ${activeDay.theme.textDark} break-words`}>
+                      {activeDay.title}
+                    </h2>
+                    <p className="text-lg sm:text-xl font-bold text-slate-800 break-words">
+                      💭 {activeDay.question}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 p-4 rounded-2xl bg-white/90 border border-slate-200/80 flex items-start gap-3">
+                <span className={`p-2 rounded-xl ${activeDay.theme.badge} shrink-0 mt-0.5`}>
+                  <IconBulb className="w-5 h-5" />
+                </span>
+                <div className="text-base sm:text-lg text-slate-800 break-words">
+                  <span className="font-extrabold">Mission d'écriture : </span>
+                  {activeDay.grammarRule}
+                </div>
+              </div>
+            </section>
+
+            {/* GRILLE DE DÉCOUVERTE (BOÎTE À OUTILS + EXEMPLE + GÉNÉRATEUR D'IDÉES) */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Colonne gauche : Banque de mots interactive */}
+              <div className="lg:col-span-7 rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <h3 className="text-xl font-bold text-slate-800">
+                      Étape 1 : Boîte à outils et idées magiques
+                    </h3>
+                    <span className="text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+                      Clique sur un mot pour l'ajouter !
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base text-slate-600 mb-4">
+                    Utilise ces idées pour enrichir ton texte. Chaque bouton insère l'expression directement dans ton cahier d'écriture plus bas.
+                  </p>
+
+                  <div className="space-y-4">
+                    {activeDay.wordBanks.map((bank, bIdx) => (
+                      <div key={bIdx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <h4 className={`text-sm font-extrabold uppercase tracking-wider mb-2.5 ${activeDay.theme.textAccent}`}>
+                          {bank.category}
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {bank.words.map((word, wIdx) => (
+                            <button
+                              key={wIdx}
+                              type="button"
+                              onClick={() => handleInsertWord(word)}
+                              className={`px-3.5 py-2 rounded-xl bg-white border-2 ${activeDay.theme.border} hover:${activeDay.theme.bgLight} text-slate-800 font-bold text-sm sm:text-base shadow-xs active:scale-95 transition-all cursor-pointer`}
+                            >
+                              + {word}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Dé à idées magique */}
+                <div className={`p-4 rounded-2xl ${activeDay.theme.bgLight} border-2 ${activeDay.theme.border} space-y-3`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-extrabold text-slate-800">
+                      <IconDice className={`w-6 h-6 ${activeDay.theme.textAccent}`} />
+                      <span>Panne d'inspiration ? Lance le dé à idées !</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRollStarter}
+                      className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm cursor-pointer"
+                    >
+                      Autre idée 🎲
+                    </button>
+                  </div>
+                  <p className="text-base text-slate-800 italic bg-white/80 p-3 rounded-xl border border-slate-200 break-words">
+                    « {activeDay.storyStarters[starterIndex]} »
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleUseStarter}
+                    className={`px-4 py-2 rounded-xl ${activeDay.theme.bgDark} ${activeDay.theme.hoverDark} text-white font-bold text-sm sm:text-base transition-colors cursor-pointer`}
+                  >
+                    Commencer mon texte avec cette phrase
+                  </button>
+                </div>
+              </div>
+
+              {/* Colonne droite : Exemple modèle annoté */}
+              <div className="lg:col-span-5 rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`p-2 rounded-xl ${activeDay.theme.badge}`}>
+                      <IconBook className="w-6 h-6" />
+                    </span>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-800">
+                        Exemple inspirant
+                      </h3>
+                      <p className="text-sm text-slate-600">
+                        Observe les mots mis en valeur.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-lg leading-loose text-slate-800 break-words">
+                    {activeDay.modelExample.segments.map((seg, idx) =>
+                      seg.highlight ? (
+                        <span
+                          key={idx}
+                          className={`inline-flex flex-wrap items-baseline gap-1 px-2 py-0.5 mx-0.5 rounded-lg font-extrabold ${activeDay.theme.badge} border ${activeDay.theme.border}`}
+                        >
+                          <span>{seg.text}</span>
+                          <span className="text-[11px] uppercase tracking-wider opacity-80 font-bold">
+                            ({seg.tag})
+                          </span>
+                        </span>
+                      ) : (
+                        <span key={idx}>{seg.text}</span>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm sm:text-base break-words">
+                  <span className="font-extrabold">💡 Astuce d'auteur : </span>
+                  {activeDay.modelExample.tip}
+                </div>
+              </div>
+            </section>
+
+            {/* MINI-DÉFI INTERACTIF (ÉTAPE 2) */}
+            <InteractiveQuiz
+              dayData={activeDay}
+              isCompleted={!!completedQuizzes[activeDay.id]}
+              onComplete={handleMarkQuizComplete}
+            />
+
+            {/* ATELIER D'ÉCRITURE GUIDÉ (ÉTAPE 3) */}
+            <section className={`rounded-2xl border-2 ${activeDay.theme.border} bg-white p-5 sm:p-6 shadow-sm space-y-5`}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-800">
+                    Étape 3 : À toi d'écrire ton histoire !
+                  </h3>
+                  <p className="text-sm sm:text-base text-slate-600">
+                    Invente un court texte de 4 à 8 phrases en utilisant les outils du {activeDay.dayLabel}.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-bold text-sm sm:text-base">
+                    {wordCount} {wordCount > 1 ? "mots" : "mot"} • {sentenceCount} {sentenceCount > 1 ? "phrases" : "phrase"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(currentText, "Ton texte a été copié !")}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                  >
+                    <IconCopy className="w-4 h-4" />
+                    <span>Copier</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Sélecteur spécial Jour 5 : Point fort de la semaine */}
+              {activeDay.id === 5 && (
+                <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 space-y-3">
+                  <p className="font-extrabold text-rose-950 text-base sm:text-lg">
+                    🌟 Choisis ton point fort de la semaine pour ta mission :
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {HERO_SPECIALTIES.map((spec) => {
+                      const selected = heroSpecialty === spec.id;
+                      return (
+                        <button
+                          key={spec.id}
+                          type="button"
+                          onClick={() => setHeroSpecialty(spec.id)}
+                          className={`p-3.5 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                            selected
+                              ? "bg-rose-600 text-white border-rose-700 shadow-sm"
+                              : "bg-white text-slate-800 border-rose-200 hover:border-rose-400"
+                          }`}
+                        >
+                          <div className="font-extrabold text-sm sm:text-base">{spec.label}</div>
+                          <div className={`text-xs sm:text-sm mt-1 ${selected ? "text-rose-100" : "text-slate-600"}`}>
+                            {spec.reminder}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Zone de texte fluide et spacieuse */}
+              <div className="space-y-2">
+                <label htmlFor="story-editor" className="sr-only">
+                  Mon texte pour le {activeDay.dayLabel}
+                </label>
+                <textarea
+                  id="story-editor"
+                  ref={textareaRef}
+                  rows={7}
+                  value={currentText}
+                  onChange={handleTextChange}
+                  placeholder={`Écris ici ton aventure du ${activeDay.dayLabel} (${activeDay.title})...`}
+                  className={`w-full p-5 rounded-2xl border-2 border-slate-300 focus:outline-none focus:ring-4 ${activeDay.theme.ring} focus:border-slate-500 text-lg sm:text-xl leading-relaxed text-slate-900 bg-slate-50/50 placeholder:text-slate-400 resize-y`}
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <p className="text-xs sm:text-sm text-slate-500 font-semibold">
+                    💾 Ton texte est sauvegardé automatiquement dans « Mon Carnet Magique ».
+                  </p>
+
+                  {currentText.length > 0 && (
+                    <div>
+                      {!confirmClear ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClear(true)}
+                          className="text-sm font-bold text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                        >
+                          Effacer ce texte
+                        </button>
+                      ) : (
+                        <div className="inline-flex items-center gap-2 bg-rose-50 border border-rose-300 px-3 py-1.5 rounded-xl">
+                          <span className="text-xs sm:text-sm font-bold text-rose-900">Tout effacer ?</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStories((prev) => ({ ...prev, [activeDayId]: "" }));
+                              setConfirmClear(false);
+                              triggerToast("🗑️ Texte effacé.");
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                          >
+                            Oui
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmClear(false)}
+                            className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer"
+                          >
+                            Non
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Grille d'auto-évaluation PFEQ */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-3">
+                <h4 className="text-base sm:text-lg font-extrabold text-slate-800">
+                  ✅ Ma grille de révision avant de passer au jour suivant :
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {activeDay.checklist.map((item, idx) => {
+                    const isChecked = !!checkedItems[`${activeDay.id}-${idx}`];
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleToggleCheck(activeDay.id, idx)}
+                        className={`p-3.5 rounded-xl border-2 text-left flex items-start gap-3 transition-all cursor-pointer ${
+                          isChecked
+                            ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                            : "bg-white border-slate-200 hover:border-slate-300 text-slate-700"
+                        }`}
+                      >
+                        <span
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border-2 ${
+                            isChecked
+                              ? "bg-emerald-500 border-emerald-500 text-white"
+                              : "border-slate-300 bg-white"
+                          }`}
+                        >
+                          {isChecked && <IconCheck className="w-4 h-4" />}
+                        </span>
+                        <span className="text-sm sm:text-base font-bold break-words">{item}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Navigation entre les jours */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button
+                  type="button"
+                  disabled={activeDayId === 1}
+                  onClick={() => setActiveDayId((prev) => Math.max(1, prev - 1))}
+                  className={`px-5 py-3 rounded-xl font-bold text-base border-2 transition-all ${
+                    activeDayId === 1
+                      ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                      : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50 cursor-pointer"
+                  }`}
+                >
+                  ← Jour précédent
+                </button>
+
+                {activeDayId < DAYS_DATA.length ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveDayId((prev) => Math.min(DAYS_DATA.length, prev + 1));
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className={`px-6 py-3 rounded-xl ${activeDay.theme.bgDark} ${activeDay.theme.hoverDark} text-white font-bold text-base sm:text-lg shadow-md transition-all cursor-pointer`}
+                  >
+                    Passer au Jour {activeDayId + 1} →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowNotebookModal(true)}
+                    className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base sm:text-lg shadow-md transition-all cursor-pointer"
+                  >
+                    🎉 Lire tout mon Carnet Magique !
+                  </button>
+                )}
+              </div>
+            </section>
+          </main>
+
+          {/* MODALE : MON CARNET MAGIQUE (RÉCAPITULATIF DES 5 JOURS) */}
+          {showNotebookModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+              <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-slate-200 overflow-hidden animate-bounce-in">
+                <div className="p-5 sm:p-6 bg-indigo-600 text-white flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <IconBook className="w-8 h-8" />
+                    <div>
+                      <h2 className="text-2xl font-bold">Mon Carnet Magique — Semaine complète</h2>
+                      <p className="text-indigo-100 text-sm sm:text-base">
+                        Relis tes 5 transformations magiques et partage tes créations !
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowNotebookModal(false)}
+                    className="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer"
+                  >
+                    Fermer ✕
+                  </button>
+                </div>
+
+                <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50">
+                  {DAYS_DATA.map((day) => {
+                    const text = (stories[day.id] || "").trim();
+                    const DayIcon = day.icon;
+                    return (
+                      <div key={day.id} className={`p-4 sm:p-5 rounded-2xl bg-white border-2 ${day.theme.border} shadow-xs`}>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className={`p-2 rounded-xl ${day.theme.badge}`}>
+                              <DayIcon className="w-5 h-5" />
+                            </span>
+                            <h3 className="text-lg font-bold text-slate-900">
+                              {day.dayLabel} : {day.title}
+                            </h3>
+                          </div>
+                          {text.length > 0 && (
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                              ✓ Écrit
+                            </span>
+                          )}
+                        </div>
+                        {text.length > 0 ? (
+                          <p className="text-base sm:text-lg text-slate-800 whitespace-pre-wrap leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 break-words">
+                            {text}
+                          </p>
+                        ) : (
+                          <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300">
+                            <span className="text-sm sm:text-base text-slate-500 italic">
+                              Tu n'as pas encore écrit l'histoire de ce jour.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveDayId(day.id);
+                                setShowNotebookModal(false);
+                              }}
+                              className={`px-3.5 py-1.5 rounded-xl ${day.theme.bgDark} text-white text-sm font-bold cursor-pointer`}
+                            >
+                              Écrire maintenant
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="p-4 sm:p-5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const allStories = DAYS_DATA.map((d) => {
+                        const content = (stories[d.id] || "").trim() || "(Non rédigé)";
+                        return `=== ${d.dayLabel.toUpperCase()} : ${d.title} ===\n${content}`;
+                      }).join("\n\n");
+                      handleCopyText(allStories, "Tout ton carnet magique a été copié !");
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm cursor-pointer"
+                  >
+                    <IconCopy className="w-5 h-5" />
+                    <span>Copier tout mon carnet</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowNotebookModal(false)}
+                    className="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base cursor-pointer"
+                  >
+                    Retourner à l'atelier
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
